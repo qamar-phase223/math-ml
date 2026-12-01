@@ -30,7 +30,7 @@ def test_energie_palet():
     (np.array((1, -1)), np.array((5, -5))),
     (np.array((0, 0)), np.array((0, 0))),
 
-], ids=["x = (2, 1)", "x = (1, 1)", "x = ()1, -1", "x = (0, 0)"])
+], ids=["x = (2, 1)", "x = (1, 1)", "x = (1, -1)", "x = (0, 0)"])
 def test_gradient_chariots(x, attendu):
     grad_chariots = gradient_chariots(x, k1, k2, k3)
     assert grad_chariots == pytest.approx(attendu, abs=1e-12)
