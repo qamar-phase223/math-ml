@@ -10,10 +10,14 @@ math-ml/
 │   ├── 01_produit_scalaire.py
 │   ├── 02_matrices.py
 │   ├── 03_modes_propres.py
+│   ├── 04_gradient_energie.py
+│   ├── affichage.py
+│   ├── gradient.py
 │   ├── matrices.py
 │   ├── propres.py
 │   └── vecteurs.py
 ├── tests/
+│   ├── test_gradient.py
 │   ├── test_matrices.py
 │   ├── test_propres.py
 │   └── test_vecteurs.py
@@ -41,13 +45,14 @@ python -m pycodestyle exercices-math tests
 
 Le fichier `pytest.ini` déclare le dossier `exercices-math` dans le `pythonpath` et le dossier `tests` comme emplacement des tests. Les fichiers de test importent ainsi directement les modules (`from vecteurs import ...`) sans manipulation du chemin.
 
-Résultat attendu : `48 passed` (10 cas pour l'exercice 1.1, 16 cas pour l'exercice 1.2, 22 cas pour l'exercice 1.3).
+Résultat attendu : `66 passed` (10 cas pour l'exercice 1.1, 16 cas pour l'exercice 1.2, 22 cas pour l'exercice 1.3, 18 cas pour l'exercice 1.4).
 
 ## Exercices
 
 - `exercices-math/01_produit_scalaire.py` et `exercices-math/vecteurs.py` : produit scalaire, norme, angle entre deux vecteurs et application au travail d'une force.
 - `exercices-math/02_matrices.py` et `exercices-math/matrices.py` : produit matrice-vecteur, produit matriciel et matrice de rotation, appliqués aux transformations du plan et au calcul d'une énergie consommée.
 - `exercices-math/03_modes_propres.py` et `exercices-math/propres.py` : valeurs et vecteurs propres, modes propres d'un système masses-ressorts et comparaison avec les valeurs singulières.
+- `exercices-math/04_gradient_energie.py` et `exercices-math/gradient.py` : dérivées partielles, règle de la chaîne et gradient de deux énergies potentielles, forces qui en dérivent et contrôle par différences finies.
 
 ## Exercice 1.1 — Produit scalaire, norme et angle (`01_produit_scalaire.py` et `vecteurs.py`)
 
@@ -268,3 +273,85 @@ python -m pytest -v tests/test_propres.py
 - **Discriminant** : il est calculé sous la forme (a - d)² + 4bc, égale à trace² - 4 det.
 - **Vecteurs propres** : ils sont testés par leurs propriétés (norme 1 et A v = λ v), et non par leurs composantes, car un vecteur propre n'est défini qu'à un facteur près.
 - **Arrondis** : une valeur propre de AᵀA légèrement négative, due aux arrondis, est ramenée à 0 avant la racine carrée.
+
+## Exercice 1.4 — Dérivées partielles, règle de la chaîne et gradient (`04_gradient_energie.py` et `gradient.py`)
+
+**Objectif** : calculer à la main puis avec NumPy le gradient de deux énergies potentielles à deux variables, en déduire les forces par la relation F = −∇U, et contrôler chaque gradient par différence finie.
+
+### Contenu
+
+| Fonction | Fichier | Rôle |
+|---|---|---|
+| `vecteur_2` | `gradient.py` | Convertit un vecteur en `float64` et vérifie qu'il est de forme `(2,)` ; lève `ValueError` sinon. Renvoie une copie : le tableau reçu n'est jamais modifié. |
+| `verifier_ressort` | `gradient.py` | Lève `ValueError` si la raideur k n'est pas strictement positive ou si la longueur à vide L0 est négative. |
+| `energie_chariots` | `gradient.py` | Renvoie l'énergie potentielle U = ½ k1 x1² + ½ k2 (x2 − x1)² + ½ k3 x2², en J, des trois ressorts du système de deux chariots. |
+| `gradient_chariots` | `gradient.py` | Renvoie le gradient de U, en N, à partir des dérivées partielles établies à la main (règle de la chaîne sur le terme du ressort central). |
+| `energie_palet` | `gradient.py` | Renvoie l'énergie potentielle U = ½ k (r − L0)², en J, d'un palet relié à un point fixe O par un ressort, r étant la distance de O au palet, calculée avec `norme`. |
+| `gradient_palet` | `gradient.py` | Renvoie le gradient ∇U = k (r − L0) p / r, en N ; lève `ValueError` si la norme de p est inférieure à 10⁻¹² m, le gradient n'étant pas défini en O. |
+| `gradient_avant` | `gradient.py` | Renvoie le gradient d'une fonction reçue en argument par différence finie avant, [f(p + h eᵢ) − f(p)] / h ; lève `ValueError` si le pas h n'est pas strictement positif. |
+| `gradient_centre` | `gradient.py` | Renvoie le gradient d'une fonction reçue en argument par différence finie centrée, [f(p + h eᵢ) − f(p − h eᵢ)] / (2h) ; lève `ValueError` si le pas h n'est pas strictement positif. |
+| `main` | `04_gradient_energie.py` | Calcule énergies, gradients et forces pour les deux systèmes, vérifie ∇U = K x pour les chariots, compare les différences finies au gradient exact et mesure leur erreur pour trois pas. |
+| `formater_nombre`, `formater_vecteur`, `formater_bool` | `affichage.py` | Mettent en forme les résultats : 4 décimales sans `-0.0000`, vecteurs entre parenthèses, booléens en `vrai` ou `faux`. |
+
+`gradient_chariots` n'appelle pas `matrice_raideur` : la comparaison de ∇U avec K x, faite dans le script à l'aide de `matrice_raideur` (exercice 1.3) et de `produit_matrice_vecteur` (exercice 1.2), est donc une vérification indépendante. Les fonctions de différence finie reçoivent la fonction à dériver en argument ; le script leur passe une expression `lambda` qui fige les paramètres des ressorts. Ni l'opérateur `@`, ni `np.linalg`, ni `np.gradient` ne sont utilisés dans le module et le script.
+
+### Données
+
+**Chariots.** Système 1 de l'exercice 1.3 : k1 = 3.0 N/m, k2 = 1.0 N/m, k3 = 3.0 N/m. x = (x1, x2) est le vecteur des déplacements des deux chariots à partir de l'équilibre, en m, mesurés sur le même axe horizontal orienté vers la droite. Configurations étudiées : (2.0, 1.0), (1.0, 1.0), (1.0, -1.0) et (0.0, 0.0).
+
+**Palet.** Un palet glisse sans frottement sur une table horizontale ; il est relié au point fixe O par un ressort articulé, de raideur k = 2.0 N/m et de longueur à vide L0 = 2.0 m, qui travaille en traction comme en compression. Repère : origine O, axe 1 horizontal vers la droite, axe 2 vers le haut, dans le plan de la table. Points étudiés, en m : P = (3.0, 4.0), ressort étiré ; Q = (0.6, -0.8), ressort comprimé ; S = (1.2, 1.6), à la distance L0 de O ; O = (0.0, 0.0).
+
+**Pas des différences finies.** h = 0.1 m sur les chariots ; h = 10⁻⁵ m pour le contrôle du gradient du palet ; h = 0.1, 0.01 et 0.001 m pour la mesure de l'erreur au point P.
+
+### Tests (`tests/test_gradient.py`)
+
+Dix-huit cas, écrits à partir du calcul à la main.
+
+| Groupe | Cas couverts | Tolérance |
+|---|---|---|
+| Énergies | Chariots en (2.0, 1.0) ; palet en P | `abs=1e-12` |
+| Gradient des chariots | (2.0, 1.0), (1.0, 1.0), (1.0, -1.0), (0.0, 0.0) | `abs=1e-12` |
+| Gradient du palet | P, Q, S | `abs=1e-12` |
+| Différences finies sur les chariots | Différence avant et différence centrée, h = 0.1 m | `abs=1e-9` |
+| Contrôle par différence finie | Différence centrée du palet en P et en Q, h = 10⁻⁵ m, comparée aux gradients calculés à la main | `abs=1e-6` |
+| Non-modification | Le vecteur p est inchangé après l'appel de chaque fonction de différence finie | égalité exacte (`np.array_equal`) |
+| Exceptions | Gradient du palet en O ; pas nul ; vecteur de forme `(3,)` | `ValueError` attendue |
+
+Les fonctions passées aux différences finies dans les tests (`energie_chariots_ref`, `energie_palet_ref`) sont écrites en dur dans le fichier de tests, sans appeler les fonctions du module : une erreur dans `energie_chariots` ou `energie_palet` ne fait échouer que leurs propres tests.
+
+### Lancement
+
+À exécuter depuis la racine du dépôt :
+
+```
+source .venv/Scripts/activate
+python exercices-math/04_gradient_energie.py
+python -m pytest -v tests/test_gradient.py
+```
+
+### Résultats clés
+
+| Chariots, configuration x (m) | Énergie U | Gradient ∇U | Force F = −∇U |
+|---|---|---|---|
+| (2.0, 1.0) | 8.0000 J | (7.0000, 2.0000) N | (-7.0000, -2.0000) N |
+| (1.0, 1.0) | — | (3.0000, 3.0000) N | — |
+| (1.0, -1.0) | — | (5.0000, -5.0000) N | — |
+
+| Palet, point (m) | Énergie U | Force F = −∇U | Norme de F |
+|---|---|---|---|
+| P = (3.0, 4.0) | 9.0000 J | (-3.6000, -4.8000) N | 6.0000 N |
+| Q = (0.6, -0.8) | 1.0000 J | (1.2000, -1.6000) N | 2.0000 N |
+| S = (1.2, 1.6) | 0.0000 J | (0.0000, 0.0000) N | 0.0000 N |
+| O = (0.0, 0.0) | — | gradient non défini | — |
+
+| Pas h (m) | Erreur de la différence avant | Erreur de la différence centrée |
+|---|---|---|
+| 0.1 | 1.14e-01 N | 3.84e-04 N |
+| 0.01 | 1.13e-02 N | 3.84e-06 N |
+| 0.001 | 1.13e-03 N | 3.84e-08 N |
+
+- **Tests** : `python -m pytest -v tests/test_gradient.py` affiche 18 passed ; `python -m pytest -v` affiche 66 passed pour l'ensemble du dépôt.
+- **Énergie et matrice de raideur** : le gradient de l'énergie des chariots s'écrit ∇U = K x, avec la même matrice de raideur que celle obtenue par la deuxième loi de Newton à l'exercice 1.3 ; la méthode de l'énergie évite d'avoir à gérer le signe de chaque force.
+- **Modes propres** : en x = (1.0, 1.0), ∇U = 3.0 x ; en x = (1.0, -1.0), ∇U = 5.0 x. Les facteurs 3.0 et 5.0 N/m sont les valeurs propres de K : dans la direction d'un vecteur propre, la force de rappel est colinéaire au déplacement.
+- **Palet** : ∇U est colinéaire au vecteur position p, donc perpendiculaire aux courbes de niveau de U, qui sont des cercles centrés en O. La force est dirigée vers O lorsque le ressort est étiré (P) et s'en éloigne lorsqu'il est comprimé (Q) ; en S, le ressort est à sa longueur à vide et le palet est en équilibre.
+- **Différences finies** : sur les chariots, dont l'énergie est un polynôme de degré 2, la différence centrée donne la dérivée exacte et la différence avant la dépasse de (h/2) · ∂²U/∂xᵢ², soit (7.2000, 2.2000) N au lieu de (7.0000, 2.0000) N. Sur le palet, quand h est divisé par 10, l'erreur de la différence avant est divisée par 10 et celle de la différence centrée par 100 : elles sont en O(h) et en O(h²).
