@@ -35,3 +35,29 @@ def ecart_type(valeurs, probas):
     """Reçoit les mêmes paramètres que / hérite des contrôles de variance.
     Renvoie l'écart-type np.sqrt(variance) dans l'unité de X."""
     return float(np.sqrt(variance(valeurs, probas)))
+
+
+def moyenne(x):
+    """Reçoit un vecteur de forme (n,), n>=1;
+    ValueError si x n'a pas un seul axe ou n==0;
+    Renvoie un scalaire dans l'unité de x."""
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim != 1:
+        raise ValueError("Vecteur 1D attendu, mais l'entrée en a plus.")
+    if x.size == 0:
+        raise ValueError(f"Le vecteur x = {x} ne peut être vide")
+    probas_N = np.ones_like(x) * (1/x.size)
+    return esperance(x, probas_N)
+
+
+def ecart_type_echantillon(x):
+    """Reçoit un vecteur de forme (n,), n>=1;
+    ValueError si x n'a pas un seul axe ou n==0;
+    Renvoie un scalaire dans l'unité de x."""
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim != 1:
+        raise ValueError("Vecteur 1D attendu, mais l'entrée en a plus.")
+    if x.size == 0:
+        raise ValueError(f"Le vecteur x = {x} ne peut être vide")
+    probas_N = np.ones_like(x) * (1/x.size)
+    return ecart_type(x, probas_N)

@@ -2,11 +2,14 @@
 import pytest
 import numpy as np
 from statistiques import esperance, variance, ecart_type
+from statistiques import moyenne, ecart_type_echantillon
 
 
 pertes_jr = np.array([0.0, 1.0, 2.0, 3.0], dtype="float64")
 probas_A = np.array([0.4, 0.3, 0.2, 0.1], dtype="float64")
 probas_B = np.array([0.7, 0.2, 0.1, 0.0], dtype="float64")
+x = np.array([2.3, 1.7, 2.1, 1.9, 2.3, 1.9, 1.9, 1.9])
+egaux = np.array([2.1, 2.1, 2.1, 2.1])
 
 
 @pytest.mark.parametrize("pertes, probas, mu", [
@@ -51,3 +54,28 @@ def test_variance(valeurs, probabilites, attendue):
 def test_ecart_type(valeurs, probabilites, attendue):
     assert ecart_type(valeurs, probabilites) == pytest.approx(attendue,
                                                               abs=1e-12)
+
+
+def test_moyenne():
+    assert moyenne(x) == pytest.approx(2, abs=1e-12)
+
+
+@pytest.mark.parametrize("values, attendue", [
+    (x, 0.2),
+    (egaux, 0),
+], ids=["huit", "egaux"])
+def test_ecart_type_echantillon(values, attendue):
+    assert ecart_type_echantillon(values) == pytest.approx(attendue, abs=1e-12)
+
+
+@pytest.mark.parametrize("testee, reference", [
+    (moyenne(x), float(np.mean(x))),
+    (ecart_type_echantillon(x), float(np.std(x))),
+], ids=["moyenne", "ecart_type"])
+def test_concordance_moyenne_sigma(testee, reference):
+    assert testee == pytest.approx(reference, abs=1e-12)
+
+
+def exception_4():
+    with pytest.raises(ValueError, match="vide"):
+        moyenne(np.array([]))
