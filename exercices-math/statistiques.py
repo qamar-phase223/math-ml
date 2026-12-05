@@ -45,7 +45,7 @@ def moyenne(x):
     if x.ndim != 1:
         raise ValueError("Vecteur 1D attendu, mais l'entrée en a plus.")
     if x.size == 0:
-        raise ValueError(f"Le vecteur x = {x} ne peut être vide")
+        raise ValueError(f"Le vecteur x = {x} ne doit pas être vide")
     probas_N = np.ones_like(x) * (1/x.size)
     return esperance(x, probas_N)
 
@@ -58,6 +58,6 @@ def ecart_type_echantillon(x):
     if x.ndim != 1:
         raise ValueError("Vecteur 1D attendu, mais l'entrée en a plus.")
     if x.size == 0:
-        raise ValueError(f"Le vecteur x = {x} ne peut être vide")
+        raise ValueError(f"Le vecteur x = {x} ne doit pas être vide")
     probas_N = np.ones_like(x) * (1/x.size)
     return ecart_type(x, probas_N)

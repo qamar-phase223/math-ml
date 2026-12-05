@@ -8,8 +8,10 @@ from statistiques import moyenne, ecart_type_echantillon
 pertes_jr = np.array([0.0, 1.0, 2.0, 3.0], dtype="float64")
 probas_A = np.array([0.4, 0.3, 0.2, 0.1], dtype="float64")
 probas_B = np.array([0.7, 0.2, 0.1, 0.0], dtype="float64")
-x = np.array([2.3, 1.7, 2.1, 1.9, 2.3, 1.9, 1.9, 1.9])
+poids_8 = np.array([2.3, 1.7, 2.1, 1.9, 2.3, 1.9, 1.9, 1.9])
 egaux = np.array([2.1, 2.1, 2.1, 2.1])
+lot_realiste = np.array([2.31, 2.07, 2.45, 1.98, 2.22, 2.38,
+                         2.14, 2.56, 2.03, 2.29, 2.17, 2.40])
 
 
 @pytest.mark.parametrize("pertes, probas, mu", [
@@ -57,25 +59,26 @@ def test_ecart_type(valeurs, probabilites, attendue):
 
 
 def test_moyenne():
-    assert moyenne(x) == pytest.approx(2, abs=1e-12)
+    assert moyenne(poids_8) == pytest.approx(2.0, abs=1e-12)
 
 
 @pytest.mark.parametrize("values, attendue", [
-    (x, 0.2),
-    (egaux, 0),
+    (poids_8, 0.2),
+    (egaux, 0.0),
 ], ids=["huit", "egaux"])
 def test_ecart_type_echantillon(values, attendue):
     assert ecart_type_echantillon(values) == pytest.approx(attendue, abs=1e-12)
 
 
 @pytest.mark.parametrize("testee, reference", [
-    (moyenne(x), float(np.mean(x))),
-    (ecart_type_echantillon(x), float(np.std(x))),
+    (moyenne, np.mean),
+    (ecart_type_echantillon, np.std),
 ], ids=["moyenne", "ecart_type"])
 def test_concordance_moyenne_sigma(testee, reference):
-    assert testee == pytest.approx(reference, abs=1e-12)
+    assert testee(lot_realiste) == pytest.approx(
+        float(reference(lot_realiste)), abs=1e-12)
 
 
-def exception_4():
+def test_exception_4():
     with pytest.raises(ValueError, match="vide"):
         moyenne(np.array([]))
