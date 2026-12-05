@@ -3,8 +3,10 @@ import numpy as np
 
 
 def esperance(valeurs, probas):
-    """Reçoit valeurs et probas, deux vecteurs (n,), n >= 1 ; ValueError
-    sinon. Renvoie l'espérance sum(p_i * x_i), dans l'unité de X (float)."""
+    """Reçoit valeurs et probas, deux vecteurs (n,) &
+    n >= 1 & valeurs et probas ont la même forme &
+    toutes les probas sont positives & leur somme vaut 1; ValueError sinon.
+    Renvoie l'espérance sum(p_i * x_i), dans l'unité de X (float)."""
     valeurs = np.asarray(valeurs, dtype=np.float64)
     probas = np.asarray(probas, dtype=np.float64)
     if valeurs.size == 0 or probas.size == 0:
