@@ -1,7 +1,7 @@
 """Tests pour l'exercice 1.5"""
 import pytest
 import numpy as np
-from statistiques import esperance
+from statistiques import esperance, variance, ecart_type
 
 
 pertes_jr = np.array([0.0, 1.0, 2.0, 3.0], dtype="float64")
@@ -32,3 +32,22 @@ def test_exception2_esperance():
 def test_exception3_esperance():
     with pytest.raises(ValueError, match="forme"):
         esperance(np.array([0.0, 1.0, 2.0, 3.0]), np.array([0.5, 0.5]))
+
+
+@pytest.mark.parametrize("valeurs, probabilites, attendue", [
+    (pertes_jr, probas_A, 1.0),
+    (pertes_jr, probas_B, 0.44),
+], ids=["lotA", "lotB"])
+def test_variance(valeurs, probabilites, attendue):
+    assert variance(valeurs, probabilites) == pytest.approx(attendue,
+                                                            abs=1e-12)
+
+
+@pytest.mark.parametrize("valeurs, probabilites, attendue", [
+    (pertes_jr, probas_A, 1.0),
+    (pertes_jr, probas_B, np.sqrt(0.44)),
+    (np.array([2.0]), np.array([1.0]), 0.0),
+], ids=["lotA", "lotB", "certaine"])
+def test_ecart_type(valeurs, probabilites, attendue):
+    assert ecart_type(valeurs, probabilites) == pytest.approx(attendue,
+                                                              abs=1e-12)
