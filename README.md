@@ -11,15 +11,18 @@ math-ml/
 │   ├── 02_matrices.py
 │   ├── 03_modes_propres.py
 │   ├── 04_gradient_energie.py
+│   ├── 05_dispersion_poulets.py
 │   ├── affichage.py
 │   ├── gradient.py
 │   ├── matrices.py
 │   ├── propres.py
+│   ├── statistiques.py
 │   └── vecteurs.py
 ├── tests/
 │   ├── test_gradient.py
 │   ├── test_matrices.py
 │   ├── test_propres.py
+│   ├── test_statistiques.py
 │   └── test_vecteurs.py
 ├── pytest.ini
 ├── requirements.txt
@@ -45,7 +48,7 @@ python -m pycodestyle exercices-math tests
 
 Le fichier `pytest.ini` déclare le dossier `exercices-math` dans le `pythonpath` et le dossier `tests` comme emplacement des tests. Les fichiers de test importent ainsi directement les modules (`from vecteurs import ...`) sans manipulation du chemin.
 
-Résultat attendu : `66 passed` (10 cas pour l'exercice 1.1, 16 cas pour l'exercice 1.2, 22 cas pour l'exercice 1.3, 18 cas pour l'exercice 1.4).
+Résultat attendu : `89 passed` (10 cas pour l'exercice 1.1, 16 cas pour l'exercice 1.2, 22 cas pour l'exercice 1.3, 18 cas pour l'exercice 1.4, 23 cas pour l'exercice 1.5).
 
 ## Exercices
 
@@ -53,6 +56,7 @@ Résultat attendu : `66 passed` (10 cas pour l'exercice 1.1, 16 cas pour l'exerc
 - `exercices-math/02_matrices.py` et `exercices-math/matrices.py` : produit matrice-vecteur, produit matriciel et matrice de rotation, appliqués aux transformations du plan et au calcul d'une énergie consommée.
 - `exercices-math/03_modes_propres.py` et `exercices-math/propres.py` : valeurs et vecteurs propres, modes propres d'un système masses-ressorts et comparaison avec les valeurs singulières.
 - `exercices-math/04_gradient_energie.py` et `exercices-math/gradient.py` : dérivées partielles, règle de la chaîne et gradient de deux énergies potentielles, forces qui en dérivent et contrôle par différences finies.
+- `exercices-math/05_dispersion_poulets.py` et `exercices-math/statistiques.py` : espérance, variance et écart-type d'une loi discrète et d'un échantillon, densité de la loi normale et simulation d'un lot, appliquées à un élevage de poulets de chair.
 
 ## Exercice 1.1 — Produit scalaire, norme et angle (`01_produit_scalaire.py` et `vecteurs.py`)
 
@@ -355,3 +359,75 @@ python -m pytest -v tests/test_gradient.py
 - **Modes propres** : en x = (1.0, 1.0), ∇U = 3.0 x ; en x = (1.0, -1.0), ∇U = 5.0 x. Les facteurs 3.0 et 5.0 N/m sont les valeurs propres de K : dans la direction d'un vecteur propre, la force de rappel est colinéaire au déplacement.
 - **Palet** : ∇U est colinéaire au vecteur position p, donc perpendiculaire aux courbes de niveau de U, qui sont des cercles centrés en O. La force est dirigée vers O lorsque le ressort est étiré (P) et s'en éloigne lorsqu'il est comprimé (Q) ; en S, le ressort est à sa longueur à vide et le palet est en équilibre.
 - **Différences finies** : sur les chariots, dont l'énergie est un polynôme de degré 2, la différence centrée donne la dérivée exacte et la différence avant la dépasse de (h/2) · ∂²U/∂xᵢ², soit (7.2000, 2.2000) N au lieu de (7.0000, 2.0000) N. Sur le palet, quand h est divisé par 10, l'erreur de la différence avant est divisée par 10 et celle de la différence centrée par 100 : elles sont en O(h) et en O(h²).
+
+## Exercice 1.5 — Espérance, variance, écart-type et loi normale (`05_dispersion_poulets.py` et `statistiques.py`)
+
+**Objectif** : calculer à la main puis avec NumPy l'espérance, la variance et l'écart-type d'une loi discrète et d'un échantillon, modéliser le poids des poulets d'un lot par une loi normale, calculer sa densité et vérifier la règle 68-95-99.7 sur un lot simulé.
+
+### Contenu
+
+| Fonction | Fichier | Rôle |
+|---|---|---|
+| `esperance` | `statistiques.py` | Renvoie l'espérance Σ pᵢ xᵢ d'une loi discrète ; lève `ValueError` si les vecteurs sont vides, n'ont pas exactement un axe, ont des formes différentes, si une probabilité est négative ou si leur somme s'écarte de 1 de plus de 10⁻⁹. |
+| `variance` | `statistiques.py` | Renvoie la variance Σ pᵢ (xᵢ − μ)², dans l'unité de X au carré ; appelle `esperance`, dont elle hérite les contrôles. |
+| `ecart_type` | `statistiques.py` | Renvoie la racine carrée de la variance, dans l'unité de X. |
+| `moyenne` | `statistiques.py` | Renvoie la moyenne d'un échantillon, traité comme une loi discrète de probabilités toutes égales à 1/n ; appelle `esperance`. Lève `ValueError` si l'échantillon est vide. |
+| `ecart_type_echantillon` | `statistiques.py` | Renvoie l'écart-type d'un échantillon, la somme des carrés des écarts étant divisée par n ; appelle `ecart_type`. |
+| `densite_normale` | `statistiques.py` | Renvoie la densité de la loi normale N(μ, σ²) en x, dans l'inverse de l'unité de x ; lève `ValueError` si σ n'est pas strictement positif. |
+| `proportion_dans_intervalle` | `statistiques.py` | Renvoie la part des valeurs comprises dans [a, b], bornes incluses, calculée comme la moyenne de l'indicatrice ; lève `ValueError` si a > b. |
+| `main` | `05_dispersion_poulets.py` | Calcule les indicateurs des pertes journalières et de l'échantillon, les densités de la loi normale, puis simule deux lots de poulets. |
+| `formater_pourcentage` | `affichage.py` | Met en forme une proportion en pourcentage à 2 décimales ; ajoutée aux fonctions de formatage de l'exercice 1.4. |
+
+Les fonctions s'appellent en chaîne (`ecart_type_echantillon` → `ecart_type` → `variance` → `esperance`) : les contrôles d'entrée ne sont écrits qu'une fois. Ni `np.mean`, ni `np.std`, ni `scipy` ne sont utilisés dans le module et le script : `np.mean` et `np.std` servent uniquement de référence dans deux tests de concordance.
+
+### Données
+
+- **Pertes journalières** (poulets perdus par jour, valeurs 0.0 à 3.0) : lot A, probabilités (0.4, 0.3, 0.2, 0.1) ; lot B, mieux suivi, probabilités (0.7, 0.2, 0.1, 0.0) ; loi certaine, X = 2.0 avec la probabilité 1, cas limite de contrôle.
+- **Échantillon de huit poulets**, en kg : (2.3, 1.7, 2.1, 1.9, 2.3, 1.9, 1.9, 1.9).
+- **Lot réaliste de douze poulets**, en kg, réservé aux tests de concordance.
+- **Loi normale du poids d'un lot** : μ = 2.0 kg, σ = 0.2 kg ; fourchette vendable [1.8, 2.4] kg.
+- **Simulation** : générateur `np.random.default_rng(2026)`, un lot de 1 000 poulets puis un lot de 100 000 poulets, tirés dans cet ordre.
+
+### Tests (`tests/test_statistiques.py`)
+
+Vingt-trois cas, écrits à partir du calcul à la main.
+
+| Groupe | Cas couverts | Tolérance |
+|---|---|---|
+| Espérance | Lots A et B | `abs=1e-12` |
+| Variance et écart-type | Lots A et B ; écart-type de la loi certaine | `abs=1e-12` |
+| Échantillon | Moyenne et écart-type des huit poulets ; écart-type d'un échantillon de valeurs égales | `abs=1e-12` |
+| Concordance avec NumPy | `moyenne` et `ecart_type_echantillon` comparées à `np.mean` et `np.std` sur le lot réaliste | `abs=1e-12` |
+| Loi normale | Densité en μ, μ + σ et μ − σ | `abs=1e-12` |
+| Proportion | Huit poulets dans [1.8, 2.2] kg et dans [2.5, 3.0] kg | `abs=1e-12` |
+| Exceptions | Somme des probabilités différente de 1 ; probabilité négative ; formes différentes ; échantillon vide ; σ nul ; a > b | `ValueError` attendue |
+
+### Lancement
+
+À exécuter depuis la racine du dépôt :
+
+```
+source .venv/Scripts/activate
+python exercices-math/05_dispersion_poulets.py
+python -m pytest -v tests/test_statistiques.py
+```
+
+### Résultats clés
+
+| Loi | Espérance | Variance | Écart-type |
+|---|---|---|---|
+| Lot A | 1.0000 poulet/jour | 1.0000 | 1.0000 poulet/jour |
+| Lot B | 0.4000 poulet/jour | 0.4400 | 0.6633 poulet/jour |
+| Loi certaine | 2.0000 | 0.0000 | 0.0000 |
+
+| Simulation | Moyenne | Écart-type | Part à 1σ | Part à 2σ | Part à 3σ |
+|---|---|---|---|---|---|
+| N = 1 000 | 2.0042 kg | 0.2061 kg | 67.60 % | 94.50 % | 99.60 % |
+| N = 100 000 | 1.9999 kg | 0.1994 kg | 68.36 % | 95.55 % | 99.74 % |
+
+- **Tests** : `python -m pytest -v tests/test_statistiques.py` affiche 23 passed ; `python -m pytest -v` affiche 89 passed pour l'ensemble du dépôt.
+- **Lots A et B** : le lot B perd moins en moyenne et de façon plus régulière. La formule de König-Huygens, Var(X) = E[X²] − E[X]², est vérifiée par le script sur le lot A.
+- **Échantillon** : moyenne 2.0000 kg, écart-type 0.2000 kg ; 62.50 % des huit poulets tombent dans [μ − σ, μ + σ], contre 68.27 % pour la loi normale : avec huit valeurs, une proportion ne peut varier que par pas de 1/8.
+- **Densité** : 1.9947 kg⁻¹ en μ et 1.2099 kg⁻¹ en μ ± σ. Une densité n'est pas une probabilité : elle peut dépasser 1, seule l'aire sous la courbe vaut 1.
+- **Simulation** : la règle 68-95-99.7 est retrouvée à 0.1 point près sur 100 000 tirages, et l'écart se réduit quand le lot grandit. La même graine et le même ordre de tirage donnent des résultats identiques d'une machine à l'autre.
+- **Fourchette vendable** : 81.92 % des poulets simulés pèsent entre 1.8 et 2.4 kg, soit environ 819 poulets sur un lot de 1 000. La règle 68-95-99.7 le prévoit en découpant la cloche : 34.13 % entre μ − σ et μ, plus 47.73 % entre μ et μ + 2σ, soit 81.86 %.
