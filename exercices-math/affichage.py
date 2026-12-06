@@ -26,3 +26,8 @@ def afficher_matrice(nom, M):
 def formater_bool(b):
     """Renvoie 'vrai' ou 'faux' selon la valeur de b."""
     return "vrai" if b else "faux"
+
+
+def formater_pourcentage(p):
+    """Renvoie la proportion p (entre 0 et 1) en % à 2 décimales."""
+    return f"{100.0 * p:.2f} %"
