@@ -3,6 +3,7 @@ import pytest
 import numpy as np
 from statistiques import esperance, variance, ecart_type
 from statistiques import moyenne, ecart_type_echantillon
+from statistiques import densite_normale, proportion_dans_intervalle
 
 
 pertes_jr = np.array([0.0, 1.0, 2.0, 3.0], dtype="float64")
@@ -82,3 +83,31 @@ def test_concordance_moyenne_sigma(testee, reference):
 def test_exception_4():
     with pytest.raises(ValueError, match="vide"):
         moyenne(np.array([]))
+
+
+@pytest.mark.parametrize("x, mu, sigma, attendue", [
+    (2.0, 2.0, 0.2, 5.0 / np.sqrt(2.0 * np.pi)),
+    (2.2, 2.0, 0.2, np.exp(-0.5) / (0.2 * np.sqrt(2 * np.pi))),
+    (1.8, 2.0, 0.2, np.exp(-0.5) / (0.2 * np.sqrt(2 * np.pi))),
+], ids=["mu", "mu_plus_sigma", "mu_moins_sigma"])
+def test_densite_normale(x, mu, sigma, attendue):
+    assert densite_normale(x, mu, sigma) == pytest.approx(attendue, abs=1e-12)
+
+
+@pytest.mark.parametrize("x, a, b, attendue", [
+    (poids_8, 1.8, 2.2, 0.625),
+    (poids_8, 2.5, 3.0, 0.0),
+], ids=["un_sigma", "vide"])
+def test_proportion_dans_intervalle(x, a, b, attendue):
+    assert proportion_dans_intervalle(x, a, b) == pytest.approx(attendue,
+                                                                abs=1e-12)
+
+
+def test_exception5():
+    with pytest.raises(ValueError, match="nul"):
+        densite_normale(2.0, 2.0, 0.0)
+
+
+def test_exception6():
+    with pytest.raises(ValueError, match="croissant"):
+        proportion_dans_intervalle(poids_8, 2.2, 1.8)

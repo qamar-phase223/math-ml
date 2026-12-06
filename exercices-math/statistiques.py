@@ -46,7 +46,7 @@ def moyenne(x):
         raise ValueError("Vecteur 1D attendu, mais l'entrée en a plus.")
     if x.size == 0:
         raise ValueError(f"Le vecteur x = {x} ne doit pas être vide")
-    probas_N = np.ones_like(x) * (1/x.size)
+    probas_N = np.full(x.size, 1.0 / x.size)
     return esperance(x, probas_N)
 
 
@@ -59,5 +59,30 @@ def ecart_type_echantillon(x):
         raise ValueError("Vecteur 1D attendu, mais l'entrée en a plus.")
     if x.size == 0:
         raise ValueError(f"Le vecteur x = {x} ne doit pas être vide")
-    probas_N = np.ones_like(x) * (1/x.size)
+    probas_N = np.full(x.size, 1.0 / x.size)
     return ecart_type(x, probas_N)
+
+
+def densite_normale(x, mu, sigma):
+    """Reçoit x, mu et sigma des float dans l'unité de x;
+    ValueError si sigma <= 0;
+    Renvoie f(x) un float dans l'unité inverse de x;"""
+    if sigma <= 0:
+        raise ValueError("L'écart type ne doit pas être nul ou négatif")
+    x = float(x)
+    mu = float(mu)
+    sigma = float(sigma)
+    z = (x - mu) / sigma
+    f = np.exp(-z**2 / 2) / (sigma * np.sqrt(2*np.pi))
+    return float(f)
+
+
+def proportion_dans_intervalle(x, a, b):
+    """Reçoit x, vecteur (n,), a et b (a=<b) deux floats dans l'unité de x;
+    ValueError si a > b;
+    Renvoie un float sans unité, compris entre 0 et 1"""
+    if a > b:
+        raise ValueError("a et b doivent être rangés par ordre croissant")
+    x = np.asarray(x)
+    indicatrice = ((x >= a) & (x <= b)).astype(np.float64)
+    return moyenne(indicatrice)
